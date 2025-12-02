@@ -34,15 +34,16 @@ public class SecurityConfig {
         return http
                 .csrf(csrf -> csrf.disable())
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-                
+
                 .authorizeHttpRequests(authRequest -> authRequest
-                    .requestMatchers(PathPatternRequestMatcher.withDefaults().matcher("/api/auth/**")).permitAll()
-                    .requestMatchers(PathPatternRequestMatcher.withDefaults().matcher("/api/productos/**")).permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/posts").permitAll()
-                    .anyRequest().authenticated()
-                )
-                .sessionManagement(sessionManager -> 
-                        sessionManager.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                        .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
+                        .requestMatchers(PathPatternRequestMatcher.withDefaults().matcher("/api/auth/**")).permitAll()
+                        .requestMatchers(PathPatternRequestMatcher.withDefaults().matcher("/api/productos/**"))
+                        .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/posts").permitAll()
+                        .anyRequest().authenticated())
+                .sessionManagement(
+                        sessionManager -> sessionManager.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
@@ -66,7 +67,8 @@ public class SecurityConfig {
     }
 
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception {
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration)
+            throws Exception {
         return authenticationConfiguration.getAuthenticationManager();
     }
 }
